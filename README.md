@@ -1,4 +1,4 @@
-# 🎉 GarbaVerse 2026 — The Grandest Garba & Dandiya Night
+# 🎉 Garba Verse 2026 — The Grandest Garba & Dandiya Night
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
