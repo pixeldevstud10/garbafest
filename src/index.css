@@ -1,0 +1,407 @@
+/* =====================================================
+   GarbaVerse 2026 — Global CSS (Light Theme Edition)
+   Warm Festive Navratri — Marigold & Milk
+   ===================================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- CSS Custom Properties ---- */
+:root {
+  /* Brand palette — unchanged */
+  --garba-saffron: #FF7A00;
+  --garba-orange: #FFA500;
+  --garba-rani: #E11D48;
+  --garba-rani-light: #FF2E93;
+  --garba-teal: #0E7490;
+  --garba-teal-dark: #164E63;
+  --garba-gold: #F59E0B;
+  --garba-gold-light: #FBBF24;
+
+  /* Light theme surface tokens */
+  --surface-bg: #FDF6EC;        /* warm ivory */
+  --surface-card: #FFFFFF;
+  --surface-card-alt: #FFF8F0;
+  --surface-border: #F0DEC8;    /* warm peach border */
+  --surface-border-strong: #E8C89A;
+
+  /* Text */
+  --text-primary: #1A0A00;      /* near-black warm */
+  --text-secondary: #6B4226;    /* warm brown */
+  --text-muted: #A07850;        /* muted amber */
+
+  /* Legacy compat */
+  --garba-dark: #FDF6EC;
+  --garba-dark-card: #FFFFFF;
+  --garba-cream: #1A0A00;
+
+  /* Shadows — warm amber tinted */
+  --shadow-card: 0 4px 24px rgba(180, 100, 20, 0.10), 0 1px 3px rgba(180, 100, 20, 0.06);
+  --shadow-elevated: 0 12px 40px rgba(180, 100, 20, 0.14), 0 4px 12px rgba(180, 100, 20, 0.08);
+  --shadow-saffron: 0 8px 32px rgba(255, 122, 0, 0.25);
+  --shadow-rani: 0 8px 32px rgba(225, 29, 72, 0.20);
+}
+
+/* ---- Base Reset ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Typography ---- */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+p { margin: 0; }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5E6D0;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--garba-saffron), var(--garba-rani));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, var(--garba-gold), var(--garba-saffron));
+}
+
+/* ---- Text Selection ---- */
+::selection {
+  background: rgba(255, 122, 0, 0.18);
+  color: #7A2E00;
+}
+
+/* ---- Focus rings ---- */
+:focus-visible {
+  outline: 2px solid var(--garba-saffron);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---- Container ---- */
+.container-garba {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+@media (min-width: 480px) {
+  .container-garba {
+    padding: 0 1.5rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .container-garba {
+    padding: 0 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .container-garba {
+    padding: 0 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-garba {
+    padding: 0 3.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container-garba {
+    padding: 0 4.5rem;
+  }
+}
+
+/* ---- Glassmorphism Card (light version) ---- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(240, 222, 200, 0.8);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-card-saffron {
+  background: rgba(255, 248, 240, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 122, 0, 0.20);
+  box-shadow: 0 4px 20px rgba(255, 122, 0, 0.10);
+}
+
+/* ---- Gradient Text Utilities ---- */
+.text-saffron-gradient {
+  background: linear-gradient(135deg, #CC5500 0%, #FF7A00 40%, #E8A000 80%, #CC5500 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+.text-rani-gradient {
+  background: linear-gradient(135deg, #C0143A 0%, #E11D48 50%, #FF2E93 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #B45309 0%, #D97706 30%, #F59E0B 60%, #B45309 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ---- Light Sweep Animation ---- */
+.light-sweep {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 100%
+  );
+  background-size: 200% auto;
+}
+
+/* ---- 3D Perspective ---- */
+.perspective-container {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* ---- Mandala Background (light) ---- */
+.mandala-bg {
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(255,122,0,0.06) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(225,29,72,0.05) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(14,116,144,0.04) 0%, transparent 60%);
+}
+
+/* ---- Holographic Shimmer (for ID Card) ---- */
+@keyframes holographic {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.holographic-shimmer {
+  background: linear-gradient(
+    135deg,
+    rgba(255,122,0,0.15) 0%,
+    rgba(225,29,72,0.10) 20%,
+    rgba(14,116,144,0.12) 40%,
+    rgba(245,158,11,0.18) 60%,
+    rgba(255,46,147,0.10) 80%,
+    rgba(255,122,0,0.15) 100%
+  );
+  background-size: 300% 300%;
+  animation: holographic 4s ease infinite;
+}
+
+/* ---- Shimmer Keyframes ---- */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ---- Section Divider Pattern ---- */
+.section-warm {
+  background-color: var(--surface-bg);
+}
+
+.section-white {
+  background-color: #FFFFFF;
+}
+
+.section-accent {
+  background: linear-gradient(135deg, #FFF5E6 0%, #FFF0F3 50%, #F0FAFB 100%);
+}
+
+/* ---- Card elevated ---- */
+.card-elevated {
+  background: #FFFFFF;
+  border: 1px solid var(--surface-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.card-elevated:hover {
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(-2px);
+}
+
+/* ---- Admin Table (light) ---- */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--garba-saffron);
+  border-bottom: 2px solid var(--surface-border);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  background: #FFF8F0;
+}
+
+.admin-table td {
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--surface-border);
+  font-family: 'Inter', sans-serif;
+  background: #FFFFFF;
+}
+
+.admin-table tr:hover td {
+  background: #FFF8F0;
+}
+
+/* ---- Toran (hanging banner) ---- */
+.toran-stripe {
+  background: repeating-linear-gradient(
+    90deg,
+    #FF7A00 0px, #FF7A00 20px,
+    #E11D48 20px, #E11D48 40px,
+    #F59E0B 40px, #F59E0B 60px,
+    #0E7490 60px, #0E7490 80px
+  );
+}
+
+/* ---- Rangoli / separator ---- */
+.rangoli-separator {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,122,0,0.15) 20%,
+    rgba(225,29,72,0.15) 50%,
+    rgba(255,122,0,0.15) 80%,
+    transparent 100%
+  );
+}
+
+/* ---- Pill badge ---- */
+.badge-saffron {
+  background: #FFF0E0;
+  color: #CC5500;
+  border: 1px solid #FFD4A0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge-rani {
+  background: #FFE8F0;
+  color: #9E0031;
+  border: 1px solid #FFB3C8;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.badge-teal {
+  background: #E0F5FA;
+  color: #0C6480;
+  border: 1px solid #A0DCF0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- Btn primary ---- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: white;
+  background: linear-gradient(135deg, #FF7A00 0%, #E11D48 100%);
+  box-shadow: 0 4px 16px rgba(255,122,0,0.30), 0 2px 6px rgba(225,29,72,0.20);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(255,122,0,0.40), 0 4px 10px rgba(225,29,72,0.25);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--garba-saffron);
+  background: #FFF0E0;
+  border: 1.5px solid rgba(255,122,0,0.30);
+  box-shadow: 0 2px 8px rgba(255,122,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #FFE8CC;
+  box-shadow: 0 4px 14px rgba(255,122,0,0.16);
+  transform: translateY(-1px);
+}

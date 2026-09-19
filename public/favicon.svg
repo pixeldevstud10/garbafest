@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#B8860B;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="#171717" stroke="url(#goldGrad)" stroke-width="2"/>
+  <circle cx="50" cy="50" r="18" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+  <circle cx="50" cy="50" r="6" fill="url(#goldGrad)"/>
+  <circle cx="50" cy="22" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="50" cy="78" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="22" cy="50" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="78" cy="50" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="32.7" cy="32.7" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="67.3" cy="67.3" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="67.3" cy="32.7" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+  <circle cx="32.7" cy="67.3" r="7" fill="none" stroke="url(#goldGrad)" stroke-width="1.5"/>
+</svg>
