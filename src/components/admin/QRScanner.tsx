@@ -60,7 +60,7 @@ export const QRScanner: React.FC = () => {
       try {
         const scanner = scannerRef.current;
         scannerRef.current = null;
-        if (await scanner.isScanning?.()) {
+        if (await scanner.isScanning) {
           await scanner.stop();
         }
         scanner.clear();

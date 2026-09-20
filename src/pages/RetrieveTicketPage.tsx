@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, Smartphone, Hash, DownloadCloud, Sparkles, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Search, Hash, DownloadCloud, Sparkles, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { DigitalTicket, TicketFront } from '../components/ticket/DigitalTicket';
 import { TicketActions } from '../components/ticket/TicketActions';
@@ -14,7 +14,7 @@ export const RetrieveTicketPage: React.FC = () => {
   const [status, setStatus] = useState<LookupStatus>('idle');
   const [ticket, setTicket] = useState<TicketData | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
-  const downloadRef = useRef<HTMLDivElement>(null);
+  const downloadRef = useRef<any>(null);
 
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();

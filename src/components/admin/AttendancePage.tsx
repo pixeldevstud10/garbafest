@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   CalendarCheck, Plus, ChevronDown, ChevronUp, RefreshCw,
-  CheckCircle, XCircle, Clock, Pencil, Trash2, Search, Download,
+  CheckCircle, XCircle, Clock, Trash2, Search, Download,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useAdminStore } from '../../hooks/useAdminStore';
