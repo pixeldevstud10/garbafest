@@ -8,10 +8,9 @@ import {
 import { AdminDashboard } from '../components/admin/AdminDashboard';
 import { ParticipantsTable } from '../components/admin/ParticipantsTable';
 import { QRScanner } from '../components/admin/QRScanner';
-import { AttendanceTable } from '../components/admin/AttendanceTable';
 import { AttendancePage } from '../components/admin/AttendancePage';
 
-type AdminTab = 'dashboard' | 'scanner' | 'participants' | 'attendance' | 'logs';
+type AdminTab = 'dashboard' | 'scanner' | 'participants' | 'attendance';
 
 interface TabDef {
   id: AdminTab;
@@ -26,7 +25,6 @@ const TABS: TabDef[] = [
   { id: 'scanner',     label: 'QR Scanner',  icon: <ScanLine size={17} />,         description: 'Scan & verify passes' },
   { id: 'participants',label: 'Participants', icon: <Users size={17} />,            description: 'All registrations' },
   { id: 'attendance',  label: 'Attendance',  icon: <CalendarCheck size={17} />,    description: 'Manage check-in / out' },
-  { id: 'logs',        label: 'Event Logs',  icon: <ClipboardList size={17} />,    description: 'Audit trail of actions' },
 ];
 
 // ── Live Clock ───────────────────────────────────────────────────
@@ -191,7 +189,7 @@ export const AdminPage: React.FC = () => {
       <aside className={`
         fixed top-0 left-0 h-full z-50 w-64 bg-[#0A111E] border-r border-slate-800/80
         flex flex-col transition-transform duration-300 ease-out
-        lg:static lg:translate-x-0
+        lg:sticky lg:top-0 lg:h-screen lg:translate-x-0
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         {/* Sidebar Header */}
@@ -351,8 +349,6 @@ export const AdminPage: React.FC = () => {
               {activeTab === 'participants' && <ParticipantsTable />}
 
               {activeTab === 'attendance' && <AttendancePage />}
-
-              {activeTab === 'logs' && <AttendanceTable />}
             </motion.div>
           </AnimatePresence>
         </main>

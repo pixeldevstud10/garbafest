@@ -150,7 +150,6 @@ export const ParticipantsTable: React.FC = () => {
               <th className="py-3.5 px-4 font-semibold">Attendee Info</th>
               <th className="py-3.5 px-4 font-semibold">Category</th>
               <th className="py-3.5 px-4 font-semibold">Payment</th>
-              <th className="py-3.5 px-4 font-semibold">Status</th>
               <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
             </tr>
           </thead>
@@ -158,7 +157,7 @@ export const ParticipantsTable: React.FC = () => {
             {loading ? (
               Array.from({ length: 6 }).map((_, i) => (
                 <tr key={i}>
-                  {Array.from({ length: 6 }).map((_, j) => (
+                  {Array.from({ length: 5 }).map((_, j) => (
                     <td key={j} className="py-3 px-4">
                       <div className="h-4 bg-slate-800/60 rounded animate-pulse" style={{ width: `${60 + Math.random() * 30}%` }} />
                     </td>
@@ -167,7 +166,7 @@ export const ParticipantsTable: React.FC = () => {
               ))
             ) : filteredParticipants.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center py-12 text-slate-500">
+                <td colSpan={5} className="text-center py-12 text-slate-500">
                   <FileText size={40} className="mx-auto mb-3 opacity-30" />
                   No participants found matching your criteria.
                 </td>
@@ -176,8 +175,12 @@ export const ParticipantsTable: React.FC = () => {
               filteredParticipants.map((p) => (
                 <React.Fragment key={p.id}>
                   <tr
-                    className="hover:bg-slate-800/30 transition-colors cursor-pointer"
-                    onClick={() => setExpandedId(expandedId === p.id ? null : p.id)}
+                    className={`transition-colors ${p.paymentStatus !== 'VERIFIED' ? 'hover:bg-slate-800/30 cursor-pointer' : ''}`}
+                    onClick={() => {
+                      if (p.paymentStatus !== 'VERIFIED') {
+                        setExpandedId(expandedId === p.id ? null : p.id);
+                      }
+                    }}
                   >
                     <td className="py-3 px-4">
                       <div className="flex flex-col">
@@ -195,21 +198,22 @@ export const ParticipantsTable: React.FC = () => {
                       <span className="text-xs text-slate-300 font-medium">{p.passCategory}</span>
                     </td>
                     <td className="py-3 px-4">{getStatusBadge(p.paymentStatus)}</td>
-                    <td className="py-3 px-4">{getAttendanceBadge(p.attendance)}</td>
                     <td className="py-3 px-4 text-right">
-                      <button
-                        className="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors font-medium"
-                        onClick={(e) => { e.stopPropagation(); setExpandedId(expandedId === p.id ? null : p.id); }}
-                      >
-                        {expandedId === p.id ? 'Close' : 'Manage'}
-                      </button>
+                      {p.paymentStatus !== 'VERIFIED' && (
+                        <button
+                          className="text-xs px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors font-medium"
+                          onClick={(e) => { e.stopPropagation(); setExpandedId(expandedId === p.id ? null : p.id); }}
+                        >
+                          {expandedId === p.id ? 'Close' : 'Manage'}
+                        </button>
+                      )}
                     </td>
                   </tr>
 
                   {/* Expanded Actions Row */}
                   {expandedId === p.id && (
                     <tr className="bg-[#080D18]/80 border-b border-slate-800">
-                      <td colSpan={6} className="p-4">
+                      <td colSpan={5} className="p-4">
                         <div className="flex flex-wrap items-center justify-end gap-3">
                           {p.paymentStatus === 'PENDING_CASH' && (
                             <button
@@ -226,33 +230,6 @@ export const ParticipantsTable: React.FC = () => {
                             </button>
                           )}
 
-                          {p.paymentStatus === 'VERIFIED' && p.attendance !== 'CHECKED_IN' && (
-                            <button
-                              onClick={() => handleCheckIn(p.id)}
-                              disabled={actioningId === p.id}
-                              className="flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 rounded-lg text-xs transition-colors shadow-sm disabled:opacity-60"
-                            >
-                              {actioningId === p.id ? (
-                                <div className="w-3 h-3 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                              ) : (
-                                <Check size={13} />
-                              )}
-                              Check In Door Entry
-                            </button>
-                          )}
-
-                          {p.attendance === 'CHECKED_IN' && (
-                            <button
-                              onClick={() => handleCheckOut(p.id)}
-                              disabled={actioningId === p.id}
-                              className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-medium transition-colors disabled:opacity-60"
-                            >
-                              {actioningId === p.id && (
-                                <div className="w-3 h-3 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
-                              )}
-                              Mark Check Out
-                            </button>
-                          )}
                         </div>
                       </td>
                     </tr>

@@ -158,7 +158,9 @@ const SessionRow: React.FC<SessionRowProps> = ({ session, allParticipants, onDel
   const absentCount  = records.filter(r => r.status === 'ABSENT').length;
 
   const filtered = allParticipants.filter(p =>
-    !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.passId.toLowerCase().includes(search.toLowerCase())
+    !search || 
+    (p.name && p.name.toLowerCase().includes(search.toLowerCase())) || 
+    (p.passId && p.passId.toLowerCase().includes(search.toLowerCase()))
   );
 
   const exportCSV = () => {
