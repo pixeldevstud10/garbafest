@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Users, Search, CheckCircle2, LogIn, LogOut,
-  IndianRupee, RefreshCw, Filter, Clock, ChevronDown, ChevronUp,
+  Users, Search, LogIn, LogOut,
+  IndianRupee, RefreshCw, Clock, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { useAdminStore } from '../../hooks/useAdminStore';
-import type { PaymentStatus, AttendanceStatus, Participant } from '../../types';
+import type { AttendanceStatus, Participant } from '../../types';
 
 // ── Attendance Manager: per-participant attendance control ───────
 // Different from AttendanceLogs (which shows event history).
@@ -16,7 +16,6 @@ export const AttendanceManager: React.FC = () => {
     participants,
     filteredParticipants,
     searchQuery, setSearchQuery,
-    filterAttendance, setFilterAttendance,
     markCashReceived,
     checkIn, checkOut,
     loading, fetchParticipants,
@@ -27,7 +26,6 @@ export const AttendanceManager: React.FC = () => {
   const [localFilter, setLocalFilter] = useState<AttendanceStatus | 'ALL'>('ALL');
 
   // Stats specifically for attendance
-  const arrivedCount = participants.filter(p => p.attendance !== 'NOT_ARRIVED').length;
   const insideCount = participants.filter(p => p.attendance === 'CHECKED_IN').length;
   const leftCount = participants.filter(p => p.attendance === 'CHECKED_OUT').length;
   const notArrivedCount = participants.filter(p => p.attendance === 'NOT_ARRIVED').length;

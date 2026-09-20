@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Search, Download, Filter, Check, IndianRupee, FileText, RefreshCw } from 'lucide-react';
+import { Search, Download, Filter, IndianRupee, FileText, RefreshCw } from 'lucide-react';
 import { useAdminStore } from '../../hooks/useAdminStore';
-import type { PaymentStatus, AttendanceStatus } from '../../types';
+import type { PaymentStatus } from '../../types';
 
 export const ParticipantsTable: React.FC = () => {
   const {
@@ -10,11 +10,7 @@ export const ParticipantsTable: React.FC = () => {
     setSearchQuery,
     filterStatus,
     setFilterStatus,
-    filterAttendance,
-    setFilterAttendance,
     markCashReceived,
-    checkIn,
-    checkOut,
     exportCSV,
     loading,
     fetchParticipants,
@@ -26,18 +22,6 @@ export const ParticipantsTable: React.FC = () => {
   const handleMarkCash = async (id: string) => {
     setActioningId(id);
     await markCashReceived(id);
-    setActioningId(null);
-  };
-
-  const handleCheckIn = async (id: string) => {
-    setActioningId(id);
-    await checkIn(id);
-    setActioningId(null);
-  };
-
-  const handleCheckOut = async (id: string) => {
-    setActioningId(id);
-    await checkOut(id);
     setActioningId(null);
   };
 
@@ -54,29 +38,6 @@ export const ParticipantsTable: React.FC = () => {
         PENDING CASH
       </span>
     );
-  };
-
-  const getAttendanceBadge = (status: AttendanceStatus) => {
-    switch (status) {
-      case 'CHECKED_IN':
-        return (
-          <span className="px-2.5 py-1 rounded-full bg-amber-950/60 text-amber-300 border border-amber-700/50 text-xs font-mono font-bold">
-            INSIDE
-          </span>
-        );
-      case 'CHECKED_OUT':
-        return (
-          <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-xs font-mono">
-            LEFT
-          </span>
-        );
-      default:
-        return (
-          <span className="px-2.5 py-1 rounded-full bg-slate-800/50 text-slate-400 border border-slate-700/50 text-xs font-mono">
-            NOT ARRIVED
-          </span>
-        );
-    }
   };
 
   return (
@@ -105,20 +66,6 @@ export const ParticipantsTable: React.FC = () => {
               <option value="ALL" className="bg-[#0F1829]">All Payments</option>
               <option value="PENDING_CASH" className="bg-[#0F1829]">Pending Cash</option>
               <option value="VERIFIED" className="bg-[#0F1829]">Verified</option>
-            </select>
-          </div>
-
-          <div className="flex items-center gap-2 bg-[#080D18] border border-slate-700 rounded-xl px-3 py-1.5">
-            <Filter size={13} className="text-slate-400" />
-            <select
-              value={filterAttendance}
-              onChange={(e) => setFilterAttendance(e.target.value as AttendanceStatus | 'ALL')}
-              className="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none border-none cursor-pointer"
-            >
-              <option value="ALL" className="bg-[#0F1829]">All Status</option>
-              <option value="NOT_ARRIVED" className="bg-[#0F1829]">Not Arrived</option>
-              <option value="CHECKED_IN" className="bg-[#0F1829]">Inside</option>
-              <option value="CHECKED_OUT" className="bg-[#0F1829]">Left</option>
             </select>
           </div>
 

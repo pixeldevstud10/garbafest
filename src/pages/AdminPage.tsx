@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Shield, Home, LockKeyhole, LayoutDashboard,
-  ScanLine, Users, ClipboardList, LogOut,
+  ScanLine, Users, LogOut,
   CalendarCheck, Menu, X, ChevronRight,
 } from 'lucide-react';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
@@ -151,7 +151,6 @@ const PAGE_TITLES: Record<AdminTab, { h1: string; sub: string }> = {
   scanner:      { h1: 'QR Scanner',        sub: 'Use your device camera to scan attendee QR codes for instant check-in.' },
   participants: { h1: 'All Participants',  sub: 'Search, filter, manage payments. Data synced live from Supabase.' },
   attendance:   { h1: 'Attendance',        sub: 'Manage individual participant check-in and check-out status.' },
-  logs:         { h1: 'Event Logs',        sub: 'Audit trail of all check-ins, check-outs and payment verifications.' },
 };
 
 // ── Main Admin Page ──────────────────────────────────────────────
