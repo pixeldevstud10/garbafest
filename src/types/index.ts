@@ -70,6 +70,39 @@ export interface Participant {
   createdAt: string;
 }
 
+// Attendance log entry (from attendance_logs table)
+export interface AttendanceLog {
+  id: string;
+  registration_id: string;
+  pass_id: string;
+  participant_name: string;
+  action: 'CHECK_IN' | 'CHECK_OUT' | 'PAYMENT_VERIFIED';
+  performed_at: string;
+  notes?: string | null;
+}
+
+// Attendance session (one per day/session created by admin)
+export interface AttendanceSession {
+  id: string;
+  session_date: string; // ISO date string YYYY-MM-DD
+  session_name: string;
+  notes?: string | null;
+  created_by?: string;
+  created_at: string;
+}
+
+// Per-participant attendance record
+export interface ParticipantAttendance {
+  id: string;
+  session_id: string;
+  registration_id: string;
+  pass_id: string;
+  participant_name: string;
+  status: 'PRESENT' | 'ABSENT' | 'LATE';
+  notes?: string | null;
+  marked_at: string;
+}
+
 // Navigation links
 export interface NavLink {
   label: string;

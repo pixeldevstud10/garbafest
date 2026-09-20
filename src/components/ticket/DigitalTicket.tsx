@@ -14,13 +14,8 @@ interface DigitalTicketProps {
 }
 
 export const TicketFront: React.FC<{ ticket: TicketData }> = ({ ticket }) => {
-  const qrData = JSON.stringify({
-    passId: ticket.passId,
-    name: ticket.name,
-    category: ticket.passCategory,
-    status: ticket.paymentStatus,
-    event: 'GarbaVerse2026'
-  });
+  // Encode just the pass ID so camera scanner can look it up instantly
+  const qrData = ticket.passId;
 
   const getThemeColor = () => {
     switch(ticket.passCategory) {

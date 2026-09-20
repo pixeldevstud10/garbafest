@@ -1,89 +1,164 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MOCK_PARTICIPANTS } from '../lib/constants';
 import type { Participant, PassCategory, PaymentStatus, AttendanceStatus } from '../types';
 
 // =====================================================
-// GarbaVerse 2026 — Admin State Store (localStorage backed)
+// GarbaVerse 2026 — Admin State Store (Supabase-backed)
 // =====================================================
 
-const STORAGE_KEY = 'garbaverse_admin_participants';
-
-function loadParticipants(): Participant[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
-  } catch {
-    // ignore parse errors
-  }
-  // Initialize with mock data on first load
-  const initial = MOCK_PARTICIPANTS as Participant[];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-  return initial;
+// Map Supabase snake_case row to camelCase Participant
+function mapRow(row: Record<string, unknown>): Participant {
+  return {
+    id: row.id as string,
+    passId: row.pass_id as string,
+    cashToken: row.cash_token as string,
+    name: row.name as string,
+    contact: row.contact as string,
+    college: row.college as string,
+    passCategory: row.pass_category as PassCategory,
+    paymentStatus: row.payment_status as PaymentStatus,
+    attendance: row.attendance as AttendanceStatus,
+    checkedInAt: row.checked_in_at as string | null,
+    checkedOutAt: row.checked_out_at as string | null,
+    createdAt: row.created_at as string,
+  };
 }
 
-function saveParticipants(participants: Participant[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(participants));
-  } catch {
-    // ignore storage errors
-  }
+// Insert an attendance log entry
+async function logAttendance(
+  registrationId: string,
+  passId: string,
+  participantName: string,
+  action: 'CHECK_IN' | 'CHECK_OUT' | 'PAYMENT_VERIFIED',
+  notes?: string
+) {
+  if (!isSupabaseConfigured) return;
+  await supabase.from('attendance_logs').insert({
+    registration_id: registrationId,
+    pass_id: passId,
+    participant_name: participantName,
+    action,
+    notes: notes ?? null,
+  });
 }
 
 export function useAdminStore() {
-  const [participants, setParticipants] = useState<Participant[]>(loadParticipants);
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<PaymentStatus | 'ALL'>('ALL');
   const [filterAttendance, setFilterAttendance] = useState<AttendanceStatus | 'ALL'>('ALL');
 
-  const updateParticipants = useCallback((updated: Participant[]) => {
-    setParticipants(updated);
-    saveParticipants(updated);
+  // ── Fetch all participants from Supabase ─────────────────────
+  const fetchParticipants = useCallback(async () => {
+    setLoading(true);
+    if (!isSupabaseConfigured) {
+      // Fall back to mock data in demo mode
+      setParticipants(MOCK_PARTICIPANTS as Participant[]);
+      setLoading(false);
+      return;
+    }
+    const { data, error } = await supabase
+      .from('registrations')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[Admin] Failed to fetch participants:', error.message);
+    } else {
+      setParticipants((data ?? []).map(mapRow));
+    }
+    setLoading(false);
   }, []);
 
-  // Mark cash received → status becomes VERIFIED
-  const markCashReceived = useCallback((id: string) => {
-    const updated = participants.map((p) =>
-      p.id === id
-        ? {
-            ...p,
-            paymentStatus: 'VERIFIED' as PaymentStatus,
-            // If not yet arrived, keep that status
-          }
-        : p
-    );
-    updateParticipants(updated);
-  }, [participants, updateParticipants]);
+  useEffect(() => {
+    fetchParticipants();
+  }, [fetchParticipants]);
 
-  // Check in a participant
-  const checkIn = useCallback((id: string) => {
-    const updated = participants.map((p) =>
-      p.id === id && p.paymentStatus === 'VERIFIED' && p.attendance === 'NOT_ARRIVED'
-        ? {
-            ...p,
-            attendance: 'CHECKED_IN' as AttendanceStatus,
-            checkedInAt: new Date().toISOString(),
-          }
-        : p
-    );
-    updateParticipants(updated);
-  }, [participants, updateParticipants]);
+  // ── Mark cash received → VERIFIED ───────────────────────────
+  const markCashReceived = useCallback(async (id: string) => {
+    const p = participants.find((x) => x.id === id);
+    if (!p) return;
 
-  // Check out a participant
-  const checkOut = useCallback((id: string) => {
-    const updated = participants.map((p) =>
-      p.id === id && p.attendance === 'CHECKED_IN'
-        ? {
-            ...p,
-            attendance: 'CHECKED_OUT' as AttendanceStatus,
-            checkedOutAt: new Date().toISOString(),
-          }
-        : p
-    );
-    updateParticipants(updated);
-  }, [participants, updateParticipants]);
+    if (!isSupabaseConfigured) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, paymentStatus: 'VERIFIED' as PaymentStatus } : x)
+      );
+      return;
+    }
 
-  // Add a walk-in participant
-  const addWalkIn = useCallback((
+    const now = new Date().toISOString();
+    const { error } = await supabase
+      .from('registrations')
+      .update({ payment_status: 'VERIFIED', payment_verified_at: now })
+      .eq('id', id);
+
+    if (!error) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, paymentStatus: 'VERIFIED' as PaymentStatus } : x)
+      );
+      await logAttendance(id, p.passId, p.name, 'PAYMENT_VERIFIED', `Cash received at desk`);
+    }
+  }, [participants]);
+
+  // ── Check in a participant ───────────────────────────────────
+  const checkIn = useCallback(async (id: string) => {
+    const p = participants.find((x) => x.id === id);
+    if (!p) return;
+    if (p.paymentStatus !== 'VERIFIED' || p.attendance === 'CHECKED_IN') return;
+
+    const now = new Date().toISOString();
+
+    if (!isSupabaseConfigured) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, attendance: 'CHECKED_IN' as AttendanceStatus, checkedInAt: now } : x)
+      );
+      return;
+    }
+
+    const { error } = await supabase
+      .from('registrations')
+      .update({ attendance: 'CHECKED_IN', checked_in_at: now })
+      .eq('id', id);
+
+    if (!error) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, attendance: 'CHECKED_IN' as AttendanceStatus, checkedInAt: now } : x)
+      );
+      await logAttendance(id, p.passId, p.name, 'CHECK_IN');
+    }
+  }, [participants]);
+
+  // ── Check out a participant ──────────────────────────────────
+  const checkOut = useCallback(async (id: string) => {
+    const p = participants.find((x) => x.id === id);
+    if (!p || p.attendance !== 'CHECKED_IN') return;
+
+    const now = new Date().toISOString();
+
+    if (!isSupabaseConfigured) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, attendance: 'CHECKED_OUT' as AttendanceStatus, checkedOutAt: now } : x)
+      );
+      return;
+    }
+
+    const { error } = await supabase
+      .from('registrations')
+      .update({ attendance: 'CHECKED_OUT', checked_out_at: now })
+      .eq('id', id);
+
+    if (!error) {
+      setParticipants((prev) =>
+        prev.map((x) => x.id === id ? { ...x, attendance: 'CHECKED_OUT' as AttendanceStatus, checkedOutAt: now } : x)
+      );
+      await logAttendance(id, p.passId, p.name, 'CHECK_OUT');
+    }
+  }, [participants]);
+
+  // ── Add walk-in participant ──────────────────────────────────
+  const addWalkIn = useCallback(async (
     name: string,
     contact: string,
     college: string,
@@ -94,40 +169,69 @@ export function useAdminStore() {
     const passId = `DV-GARBA-${num}`;
     const cashToken = `GARBA-2026-${num}`;
 
-    const newParticipant: Participant = {
-      id: `walkin-${Date.now()}`,
-      passId,
-      cashToken,
-      name: name.trim(),
-      contact: contact.trim(),
-      college: college.trim(),
-      passCategory,
-      paymentStatus: alreadyPaid ? 'VERIFIED' : 'PENDING_CASH',
-      attendance: 'NOT_ARRIVED',
-      checkedInAt: null,
-      checkedOutAt: null,
-      createdAt: new Date().toISOString(),
-    };
+    if (!isSupabaseConfigured) {
+      const newP: Participant = {
+        id: `walkin-${Date.now()}`,
+        passId, cashToken,
+        name: name.trim(), contact: contact.trim(), college: college.trim(),
+        passCategory,
+        paymentStatus: alreadyPaid ? 'VERIFIED' : 'PENDING_CASH',
+        attendance: 'NOT_ARRIVED',
+        checkedInAt: null, checkedOutAt: null,
+        createdAt: new Date().toISOString(),
+      };
+      setParticipants((prev) => [newP, ...prev]);
+      return newP;
+    }
 
-    const updated = [newParticipant, ...participants];
-    updateParticipants(updated);
-    return newParticipant;
-  }, [participants, updateParticipants]);
+    const { data, error } = await supabase
+      .from('registrations')
+      .insert({
+        pass_id: passId,
+        cash_token: cashToken,
+        ticket_number: passId,
+        name: name.trim(), contact: contact.trim(), college: college.trim(),
+        pass_category: passCategory,
+        payment_status: alreadyPaid ? 'VERIFIED' : 'PENDING_CASH',
+        attendance: 'NOT_ARRIVED',
+      })
+      .select()
+      .single();
 
-  // Find participant by pass ID (for QR scanning)
+    if (!error && data) {
+      const newP = mapRow(data as Record<string, unknown>);
+      setParticipants((prev) => [newP, ...prev]);
+      return newP;
+    }
+    return null;
+  }, [participants]);
+
+  // ── Find participant by pass ID (for QR scanning) ───────────
   const findByPassId = useCallback((passId: string): Participant | null => {
     return participants.find((p) =>
-      p.passId.toLowerCase() === passId.toLowerCase()
+      p.passId.toLowerCase() === passId.trim().toLowerCase()
     ) ?? null;
   }, [participants]);
 
-  // Scan and verify (returns result message)
-  const scanAndVerify = useCallback((passId: string): {
+  // ── Scan and verify (returns result message) ─────────────────
+  const scanAndVerify = useCallback(async (passId: string): Promise<{
     status: 'approved' | 'already_in' | 'unverified' | 'not_found';
     participant?: Participant;
     message: string;
-  } => {
-    const p = findByPassId(passId);
+  }> => {
+    // Try local state first (fast path)
+    let p = findByPassId(passId);
+
+    // If not found locally, try fetching from Supabase directly
+    if (!p && isSupabaseConfigured) {
+      const { data } = await supabase
+        .from('registrations')
+        .select('*')
+        .ilike('pass_id', passId.trim())
+        .single();
+      if (data) p = mapRow(data as Record<string, unknown>);
+    }
+
     if (!p) return { status: 'not_found', message: 'Pass ID not found in database.' };
 
     if (p.paymentStatus !== 'VERIFIED') {
@@ -147,7 +251,7 @@ export function useAdminStore() {
     }
 
     // Approve entry
-    checkIn(p.id);
+    await checkIn(p.id);
     return {
       status: 'approved',
       participant: { ...p, attendance: 'CHECKED_IN', checkedInAt: new Date().toISOString() },
@@ -155,7 +259,7 @@ export function useAdminStore() {
     };
   }, [findByPassId, checkIn]);
 
-  // Filtered list
+  // ── Filtered list ────────────────────────────────────────────
   const filteredParticipants = participants.filter((p) => {
     const q = searchQuery.toLowerCase();
     const matchesSearch =
@@ -163,7 +267,8 @@ export function useAdminStore() {
       p.name.toLowerCase().includes(q) ||
       p.contact.includes(q) ||
       p.passId.toLowerCase().includes(q) ||
-      p.cashToken.toLowerCase().includes(q);
+      p.cashToken.toLowerCase().includes(q) ||
+      p.college.toLowerCase().includes(q);
 
     const matchesStatus = filterStatus === 'ALL' || p.paymentStatus === filterStatus;
     const matchesAttendance = filterAttendance === 'ALL' || p.attendance === filterAttendance;
@@ -171,7 +276,7 @@ export function useAdminStore() {
     return matchesSearch && matchesStatus && matchesAttendance;
   });
 
-  // Dashboard stats
+  // ── Dashboard stats ──────────────────────────────────────────
   const stats = {
     total: participants.length,
     pendingCash: participants.filter((p) => p.paymentStatus === 'PENDING_CASH').length,
@@ -180,18 +285,12 @@ export function useAdminStore() {
     checkedOut: participants.filter((p) => p.attendance === 'CHECKED_OUT').length,
   };
 
-  // Export to CSV
+  // ── Export to CSV ────────────────────────────────────────────
   const exportCSV = useCallback(() => {
     const headers = ['Pass ID', 'Cash Token', 'Name', 'Contact', 'College', 'Pass Type', 'Payment Status', 'Attendance', 'Checked In At', 'Registered At'];
     const rows = participants.map((p) => [
-      p.passId,
-      p.cashToken,
-      p.name,
-      p.contact,
-      p.college,
-      p.passCategory,
-      p.paymentStatus,
-      p.attendance,
+      p.passId, p.cashToken, p.name, p.contact, p.college, p.passCategory,
+      p.paymentStatus, p.attendance,
       p.checkedInAt ? new Date(p.checkedInAt).toLocaleString() : '',
       new Date(p.createdAt).toLocaleString(),
     ]);
@@ -209,12 +308,10 @@ export function useAdminStore() {
     participants,
     filteredParticipants,
     stats,
-    searchQuery,
-    setSearchQuery,
-    filterStatus,
-    setFilterStatus,
-    filterAttendance,
-    setFilterAttendance,
+    loading,
+    searchQuery, setSearchQuery,
+    filterStatus, setFilterStatus,
+    filterAttendance, setFilterAttendance,
     markCashReceived,
     checkIn,
     checkOut,
@@ -222,5 +319,6 @@ export function useAdminStore() {
     findByPassId,
     scanAndVerify,
     exportCSV,
+    fetchParticipants,
   };
 }
