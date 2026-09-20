@@ -1,13 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Registration } from '../types';
+import type { Registration, AttendanceLog, AttendanceSession, ParticipantAttendance } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-const isConfigured = supabaseUrl &&
+const isConfigured = Boolean(
+  supabaseUrl &&
   !supabaseUrl.includes('placeholder') &&
   supabaseAnonKey &&
-  !supabaseAnonKey.includes('placeholder');
+  !supabaseAnonKey.includes('placeholder')
+);
 
 if (!isConfigured) {
   console.warn(
@@ -31,6 +33,21 @@ export type Database = {
         Row: Registration;
         Insert: Omit<Registration, 'id' | 'created_at'>;
         Update: Partial<Omit<Registration, 'id'>>;
+      };
+      attendance_logs: {
+        Row: AttendanceLog;
+        Insert: Omit<AttendanceLog, 'id' | 'performed_at'>;
+        Update: Partial<Omit<AttendanceLog, 'id'>>;
+      };
+      attendance_sessions: {
+        Row: AttendanceSession;
+        Insert: Omit<AttendanceSession, 'id' | 'created_at'>;
+        Update: Partial<Omit<AttendanceSession, 'id'>>;
+      };
+      participant_attendance: {
+        Row: ParticipantAttendance;
+        Insert: Omit<ParticipantAttendance, 'id' | 'marked_at'>;
+        Update: Partial<Omit<ParticipantAttendance, 'id'>>;
       };
     };
   };

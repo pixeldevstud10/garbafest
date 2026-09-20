@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, RotateCcw, AlertTriangle } from 'lucide-react';
+import { Sparkles, RotateCcw, AlertTriangle, DownloadCloud } from 'lucide-react';
 import { DigitalTicket, TicketFront } from './DigitalTicket';
 import { TicketActions } from './TicketActions';
 import confetti from 'canvas-confetti';
@@ -201,7 +201,7 @@ export const TicketReveal: React.FC<TicketRevealProps> = ({ ticket, onRegisterAn
               </div>
 
               {/* Register another button */}
-              <div className="text-center mt-8">
+              <div className="text-center mt-8 space-y-3">
                 <button
                   onClick={onRegisterAnother}
                   className="flex items-center gap-2 mx-auto text-[#6B4226] hover:text-[#FF7A00] transition-colors text-sm font-body font-semibold"
@@ -209,6 +209,17 @@ export const TicketReveal: React.FC<TicketRevealProps> = ({ ticket, onRegisterAn
                   <RotateCcw size={15} />
                   Register another attendee
                 </button>
+
+                {/* Retrieve ticket later */}
+                <div className="pt-2 border-t border-[#E8C9A0]/50">
+                  <a
+                    href="/retrieve"
+                    className="inline-flex items-center gap-2 text-[#6B4226]/60 hover:text-[#FF7A00] transition-colors text-xs font-body"
+                  >
+                    <DownloadCloud size={13} />
+                    Lost your pass? Retrieve it anytime at <span className="font-mono font-bold text-[#FF7A00] ml-1">/retrieve</span>
+                  </a>
+                </div>
               </div>
             </motion.div>
           )}

@@ -1,16 +1,16 @@
-import { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { useState } from 'react';
 import { LoadingScreen } from './components/animations/LoadingScreen';
 import { HomePage } from './pages/HomePage';
 import { AdminPage } from './pages/AdminPage';
+import { RetrieveTicketPage } from './pages/RetrieveTicketPage';
 
 function App() {
   const [loading, setLoading] = useState(true);
 
   return (
     <BrowserRouter>
-      {/* Global toast notifications with light festive theme */}
       <Toaster
         position="top-right"
         theme="light"
@@ -25,19 +25,13 @@ function App() {
         }}
       />
 
-      {/* Festive loading screen */}
       {loading && <LoadingScreen onComplete={() => setLoading(false)} />}
 
-      {/* Main app routing */}
-      <div
-        style={{
-          opacity: loading ? 0 : 1,
-          transition: 'opacity 0.5s ease',
-        }}
-      >
+      <div style={{ opacity: loading ? 0 : 1, transition: 'opacity 0.5s ease' }}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/retrieve" element={<RetrieveTicketPage />} />
         </Routes>
       </div>
     </BrowserRouter>

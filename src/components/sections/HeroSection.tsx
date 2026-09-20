@@ -62,7 +62,7 @@ export const HeroSection: React.FC = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden"
+      className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden pt-24 sm:pt-20"
       style={{ background: 'linear-gradient(160deg, #FFF8EE 0%, #FDF3E3 40%, #FFF5F8 70%, #F0FAFB 100%)' }}
     >
       {/* Warm radial background accents */}
