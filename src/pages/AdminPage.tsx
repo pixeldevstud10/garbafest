@@ -54,7 +54,7 @@ const AdminLogin: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === '1234') {
+    if (pin === '9977') {
       onLogin();
     } else {
       setError(true);
@@ -139,7 +139,7 @@ const AdminLogin: React.FC<{ onLogin: () => void }> = ({ onLogin }) => {
             </a>
           </div>
         </div>
-        <p className="text-center text-slate-700 text-xs font-mono mt-4">Demo PIN: <span className="text-slate-500">1234</span></p>
+        {/* <p className="text-center text-slate-700 text-xs font-mono mt-4">Demo PIN: <span className="text-slate-500">9977</span></p> */}
       </motion.div>
     </div>
   );
